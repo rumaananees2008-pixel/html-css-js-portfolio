@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiFi Tester</title>
+<style>
+    body{
+        background-color: rgb(6, 33, 52);
+        color: white;
+        margin: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    header{
+        text-align: center;
+        padding: 20px;
+        font-size: 2em;
+    }
+
+    main, .extraMain{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 20px auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 400px;
+        background-color: rgba(0,0,0,0.2);
+    }
+
+    .extraMain {
+        background-color: rgba(10, 50, 80, 0.7);
+    }
+
+    button {
+        padding: 12px 25px;
+        font-size: 18px;
+        background: linear-gradient(145deg, #85a0cb, #b0c4e8);
+        color: black;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        transition: 0.3s;
+        cursor: pointer;
+        margin: 10px 0;
+    }
+
+    button:hover {
+        background: linear-gradient(145deg, #b0c4e8, #85a0cb);
+        transform: scale(1.05);
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.4);
+    }
+
+    #wifiStatus, #wifiSpeed {
+        margin-top: 15px;
+        font-size: 20px;
+    }
+
+    /* Circular Meter CSS */
+    .circular-meter {
+        width: 200px;
+        height: 200px;
+        margin-top: 20px;
+        position: relative;
+    }
+
+    .circular-meter svg {
+        transform: rotate(-90deg);
+        width: 100%;
+        height: 100%;
+    }
+
+    .circular-meter circle {
+        fill: none;
+        stroke-width: 10;
+        stroke-linecap: round;
+    }
+
+    .circular-meter .bg {
+        stroke: #333;
+    }
+
+    .circular-meter .progress {
+        stroke: lime;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283;
+        transition: stroke-dashoffset 1s ease;
+    }
+
+    .circular-meter text {
+        transform: rotate(90deg); /* compensate SVG rotation */
+        font-size: 12px;
+        fill: cyan;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    wifi Tester
+</header>
+
+<!-- First section: Strength Test -->
+<main>
+    <button id="strengthBtn">Test Strength</button>
+    <div id="wifiStatus"></div>
+</main>
+
+<!-- Second section: Speed Test -->
+<section class="extraMain">
+    <button id="speedBtn">Test Speed</button>
+    <button id="resetBtn">Reset</button>
+    <div id="wifiSpeed"></div>
+
+    <!-- Circular Meter -->
+    <div class="circular-meter">
+        <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" class="bg"></circle>
+            <circle cx="50" cy="50" r="45" class="progress"></circle>
+            <text x="50" y="55" text-anchor="middle" id="meterText">0 MB/s</text>
+        </svg>
+    </div>
+</section>
+
+<script>
+const strengthBtn = document.getElementById('strengthBtn');
+const speedBtn = document.getElementById('speedBtn');
+const resetBtn = document.getElementById('resetBtn');
+const status = document.getElementById('wifiStatus');
+const speed = document.getElementById('wifiSpeed');
+const progressCircle = document.querySelector('.circular-meter .progress');
+const meterText = document.getElementById('meterText');
+
+// Strength Test
+strengthBtn.addEventListener('click', () => {
+    status.textContent = "Testing Strength...";
+    status.style.color = "yellow";
+
+    setTimeout(() => {
+        const strengths = ["Weak 📶", "Moderate 📶📶", "Strong 📶📶📶"];
+        const randomStrength = strengths[Math.floor(Math.random() * strengths.length)];
+        status.textContent = `WiFi Strength: ${randomStrength}`;
+        if(randomStrength.includes("Weak")) status.style.color = "red";
+        else if(randomStrength.includes("Moderate")) status.style.color = "orange";
+        else status.style.color = "lime";
+    }, 2000);
+});
+
+
+speedBtn.addEventListener('click', () => {
+    speed.textContent = "Testing Speed...";
+    speed.style.color = "yellow";
+
+    
+    progressCircle.style.strokeDashoffset = 283;
+    meterText.textContent = "0 MB/s";
+
+    setTimeout(() => {
+        const randomSpeedMbps = Math.floor(Math.random() * 50) + 1;
+        const speedMBs = (randomSpeedMbps / 8).toFixed(2);
+
+        speed.textContent = `Download Speed: ${randomSpeedMbps} Mbps (${speedMBs} MB/s)`;
+        speed.style.color = "cyan";
+
+        // Animate circular meter
+        const percent = Math.min(randomSpeedMbps / 50, 1);
+        const dashoffset = 283 * (1 - percent);
+        progressCircle.style.strokeDashoffset = dashoffset;
+
+        meterText.textContent = `${speedMBs} MB/s`;
+    }, 2000);
+});
+
+
+resetBtn.addEventListener('click', () => {
+    status.textContent = "";
+    speed.textContent = "";
+    progressCircle.style.strokeDashoffset = 283;
+    meterText.textContent = "0 MB/s";
+});
+</script>
+
+</body>
+</html>
